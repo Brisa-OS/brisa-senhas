@@ -1,0 +1,53 @@
+# brisa-senhas — catálogo "en" (texto em português<TAB>tradução). scripts/idioma.py extrair/verificar.
+Título	Title
+Usuário	User name
+Senha	Password
+Endereço	URL
+Notas	Notes
+Copiado. A área de transferência se limpa em %d s.	Copied. The clipboard clears itself in %d s.
+Copiado.	Copied.
+Não consegui salvar: %s	Could not save: %s
+A senha-mestra precisa de pelo menos 4 caracteres.	The master password needs at least 4 characters.
+As duas senhas não são iguais.	The two passwords do not match.
+Digite a senha-mestra.	Type the master password.
+Criando o cofre…	Creating the vault…
+Abrindo…	Opening…
+Senhas	Passwords
+sem memória para o Argon2	not enough memory for Argon2
+Senha incorreta.	Wrong password.
+Não abri o cofre: %s	Could not open the vault: %s
+Dê um título para a entrada.	Give the entry a title.
+Cofre sem grupo raiz.	Vault without a root group.
+Salvo.	Saved.
+Entrada movida para a lixeira do cofre.	Entry moved to the vault's recycle bin.
+Criar cofre de senhas	Create password vault
+Cofre trancado	Vault locked
+Nova senha-mestra	New master password
+Senha-mestra	Master password
+Repita a senha-mestra	Repeat the master password
+Criar	Create
+A senha-mestra não é gravada em lugar nenhum: sem ela o cofre não abre.	The master password is never stored: without it the vault cannot be opened.
+O arquivo .kdbx abre no KeePassXC (computador) e no KeePassDX (celular).	The .kdbx file opens in KeePassXC (computer) and KeePassDX (phone).
+Buscar	Search
+Gerar	Generate
+Trancar	Lock
+Nada encontrado.	Nothing found.
+Cofre vazio. Toque em + para guardar a primeira senha.	Empty vault. Tap + to store the first password.
+(sem título)	(untitled)
+‹ Voltar	‹ Back
+Usar a senha	Use password
+Editar	Edit
+Apagar esta entrada?	Delete this entry?
+Ela vai para a lixeira do cofre.	It goes to the vault's recycle bin.
+Editar entrada	Edit entry
+Nova entrada	New entry
+Gerador de senhas	Password generator
+Tamanho	Length
+Gerar outra	Generate again
+Usar na entrada	Use in entry
+Copiar	Copy
+Apagar	Delete
+Cancelar	Cancel
+Salvar	Save
+Abrir	Open
+Cofre KDBX 3.1: só leitura nesta versão (no KeePassXC, salve no formato KDBX 4).	KDBX 3.1 vault: read-only in this version (save it as KDBX 4 in KeePassXC).
