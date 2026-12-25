@@ -246,7 +246,8 @@ static void desenha_tranca(void) {
     }
 }
 static void desenha_lista(void) {
-    double m = 10, y = 8, bh = 54, gw = W < 600 ? 74 : 100, nw = 56, tw = W < 600 ? 84 : 110;
+    double k = EST_FONTE > 1 ? EST_FONTE : 1;   /* F6: botões do topo crescem com o texto acima de 100% */
+    double m = 10, y = 8, bh = 54, gw = (W < 600 ? 74 : 100) * k, nw = 56, tw = (W < 600 ? 84 : 110) * k;
     double fw = W - 2 * m - gw - nw - tw - 24;
     campo_txt(m, y, fw, bh, busca, _("Buscar"), F_BUSCA, Z_BUSCA, 0, 0);
     if (busca[0]) { est_cor(cr, T.texto2, 1); est_texto(cr, "✕", m + fw - 26, y + bh / 2 + 7, 18, 0, 1, 30); zona(m + fw - 46, y, 46, bh, Z_LIMPA_BUSCA); }
@@ -302,7 +303,7 @@ static void desenha_ver(void) {
     est_pilula(cr, m, y, vw, bh, _("‹ Voltar"), "#ffffff", 1, 15); zona(m, y, vw, bh, Z_VOLTAR);
     double x = W - m;
     if (escolher) { double uw = W < 600 ? 130 : 180; x -= uw; est_pilula(cr, x, y, uw, bh, _("Usar a senha"), T.ok, 0, 14.5); zona(x, y, uw, bh, Z_USAR); x -= 8; }
-    double ew = W < 600 ? 80 : 100; x -= ew; est_pilula(cr, x, y, ew, bh, _("Apagar"), T.perigo, 1, 14); zona(x, y, ew, bh, Z_APAGAR); x -= 8;
+    double ew = (W < 600 ? 80 : 100) * (EST_FONTE > 1 ? EST_FONTE : 1); x -= ew; est_pilula(cr, x, y, ew, bh, _("Apagar"), T.perigo, 1, 14); zona(x, y, ew, bh, Z_APAGAR); x -= 8;
     x -= ew; est_pilula(cr, x, y, ew, bh, _("Editar"), T.destaque, 1, 14); zona(x, y, ew, bh, Z_EDITAR);
     const char *t = kdbx_campo(atual, "Title");
     est_cor(cr, T.texto, 1); est_texto(cr, t, m + vw + 14, y + bh / 2 + 7, 18, 1, 0, x - m - vw - 24);
@@ -324,6 +325,7 @@ static void desenha_ver(void) {
     if (dlg) {
         cairo_rectangle(cr, 0, 0, W, H); cairo_set_source_rgba(cr, 0, 0, 0, 0.55); cairo_fill(cr);
         zonas_limpa();
+        if (est_tlog_ok) est_tlog(cr, "⧉camada", 0, 0, 0, 0, 0, 0, 0);   /* F6: diálogo por cima (texto-apps) */
         double cw = W - 40 < 460 ? W - 40 : 460, chh = 150, cx = (W - cw) / 2, cy = (H - chh) / 2 > 10 ? (H - chh) / 2 : 10;
         est_cartao(cr, cx, cy, cw, chh, 0);
         est_cor(cr, T.texto, 1); est_texto(cr, _("Apagar esta entrada?"), cx + 18, cy + 34, 17, 1, 0, cw - 36);
@@ -350,7 +352,7 @@ static void desenha_edita(void) {
     if (rol_ed > maxr) rol_ed = maxr;
     if (rol_ed < 0) rol_ed = 0;
     cairo_save(cr); cairo_rectangle(cr, 0, ed_topo, W, area); cairo_clip(cr);
-    double lw = W < 600 ? 92 : 120;
+    double lw = (W < 600 ? 92 : 120) * (EST_FONTE > 1 ? EST_FONTE : 1);   /* F6: coluna dos rótulos cresce com o texto */
     for (int i = 0; i < 5; i++) {
         double fy = ed_topo + i * ed_rh - rol_ed;
         if (fy + ed_rh < ed_topo || fy > ed_topo + area) continue;
@@ -574,6 +576,7 @@ static int tela_apagada(void) {
     fclose(f); return v != 0;
 }
 int main(int argc, char **argv) {
+    EST_TEXTO_RESPONSIVO = 1;   /* F6 (24/12): rótulos com limite → curta/piso/"…" */
     /* nada de core dump com a senha dentro (o salva-core guardaria no cartão) */
     prctl(PR_SET_DUMPABLE, 0); struct rlimit rl = {0, 0}; setrlimit(RLIMIT_CORE, &rl);
     const char *e = getenv("SENHAS_COFRE");
@@ -588,6 +591,24 @@ int main(int argc, char **argv) {
     if (argc > 1 && strcmp(argv[1], "escolher") && argv[1][0] != '/' && !strstr(argv[1], ".kdbx")) return cmd(argc, argv);
     if (argc > 1 && !strcmp(argv[1], "escolher")) escolher = 1;
     else if (argc > 1) snprintf(COFRE, sizeof COFRE, "%s", argv[1]);
+    if (getenv("SENHAS_PNG")) {   /* F6 (24/12): prévia sem X com um cofre de exemplo SÓ na memória (nada gravado);
+                                     SENHAS_W/_H; SENHAS_TELA 0 tranca, 1 lista, 2 ver, 3 edita, 4 gerador, 5 apagar? */
+        tema_carrega(); idioma_inicia("senhas");
+        if (getenv("SENHAS_W")) W = atoi(getenv("SENHAS_W"));
+        if (getenv("SENHAS_H")) H = atoi(getenv("SENHAS_H"));
+        int t = getenv("SENHAS_TELA") ? atoi(getenv("SENHAS_TELA")) : 0;
+        if (t > 0 && kdbx_novo(&K, "exemplo", "Senhas", 1024, 1) == 0) {
+            static const char *EX[][4] = {{"Banco do Brasil — conta corrente da família", "maria.aparecida.santos", "x7#Qp2!vLm9@", "https://www.bb.com.br"},
+                                          {"E-mail", "maria@exemplo.com.br", "abc", "https://mail.exemplo.com.br"}, {"Wi-Fi de casa", "", "rede-123", ""}};
+            for (int i = 0; i < 3; i++) { KNo *e = kdbx_nova_entrada(&K); for (int c = 0; c < 4; c++) kdbx_poe_campo(&K, e, CH[c], EX[i][c]); }
+            aberto = 1; recarrega(); tela = T_LISTA;
+            if (t == 2 || t == 5) { for (int i = 0; i < nent; i++) if (!strncmp(kdbx_campo(ent[i], "Title"), "Banco", 5)) atual = ent[i]; tela = T_VER; if (t == 5) dlg = 1; }
+            if (t == 3) { for (int i = 0; i < nent; i++) if (!strncmp(kdbx_campo(ent[i], "Title"), "Banco", 5)) edita(ent[i]); }
+            if (t == 4) { tela = T_GERADOR; gera(); }
+        }
+        sup = cairo_image_surface_create(CAIRO_FORMAT_RGB24, W, H); cr = cairo_create(sup);
+        desenha(); cairo_surface_write_to_png(sup, getenv("SENHAS_PNG")); return 0;
+    }
     if (!(d = XOpenDisplay(NULL))) { fprintf(stderr, "senhas: sem DISPLAY\n"); return 1; }
     tema_carrega();
     const char *classe = escolher ? "senhas-escolher" : "senhas";
